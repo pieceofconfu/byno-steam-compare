@@ -40,6 +40,7 @@ def get_bynogame_prices(limit, sayfa_sayisi):
                 name = product_info.get("marketHashName")
                 price = item.get("price")
                 steam_price = product_info.get("priceTRY")
+                sales_last_7_days = product_info.get("salesCountLastSevenDays", 0)
                 product_id = product_info.get("id")
                 slug = product_info.get("slug", "").strip()
                 product_url = f"https://www.bynogame.com/en/games/cs2-skin/{slug}-p{product_id}" if product_id and slug else ""
@@ -47,7 +48,8 @@ def get_bynogame_prices(limit, sayfa_sayisi):
                     all_items[name] = {
                         "price": price,
                         "steam_price": steam_price,
-                        "url": product_url
+                        "url": product_url,
+                        "likidite": sales_last_7_days
                     }
             print(f"{Fore.CYAN}📄 ByNoGame Sayfa {page}: {len(items)} ürün")
         except Exception as e:
@@ -60,6 +62,7 @@ def compare_prices(bynogame, komisyon, min_kar_orani):
         steam_fiyat_net = bynogame[item]["steam_price"] * (1 - komisyon)
         fiyat = bynogame[item]["price"]
         url = bynogame[item]["url"]
+        likidite = bynogame[item]["likidite"]
         kar = steam_fiyat_net - fiyat
         kar_orani = kar / fiyat if fiyat > 0 else 0
         if kar_orani >= min_kar_orani:
@@ -70,7 +73,7 @@ def compare_prices(bynogame, komisyon, min_kar_orani):
                 "steam_net": steam_fiyat_net,
                 "kar": kar,
                 "kar_orani": kar_orani * 100,
-                "likidite": 0  # Steam fiyatında likidite bilgisi yok
+                "likidite": likidite
             })
     return sorted(sonuc, key=lambda x: x["kar"], reverse=True)
 
